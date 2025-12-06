@@ -1,0 +1,46 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "esp32c6-sensor-worker",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-12-06",
+	"compatibility_flags": ["nodejs_compat"],
+	// カスタムドメイン設定
+	"routes": [
+		{
+			"pattern": "api.sensor.suzurin.me",
+			"custom_domain": true
+		}
+	],
+	"observability": {
+		"enabled": true
+	},
+	// 環境変数
+	"vars": {
+		"ENVIRONMENT": "development"
+	},
+	// Cloudflare Queue設定
+	// 作成コマンド: npx wrangler queues create sensor-data-queue
+	"queues": {
+		"consumers": [
+			{
+				"queue": "sensor-data-queue",
+				"max_batch_size": 10,
+				"max_batch_timeout": 30
+			}
+		],
+		"producers": [
+			{
+				"binding": "SENSOR_QUEUE",
+				"queue": "sensor-data-queue"
+			}
+		]
+	},
+	// Hyperdrive設定（PostgreSQL接続用）
+	// 作成コマンド: npx wrangler hyperdrive create sensor-db --connection-string="postgres://user:password@host:5432/database"
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "ad8d26f943de4b7391545af007820fb5"
+		}
+	]
+}
